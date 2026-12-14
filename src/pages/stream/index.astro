@@ -2,6 +2,7 @@
 import { withBase } from '../../utils/url';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ContactBlock from '../../components/marketing/ContactBlock.astro';
+import DonationBlock from '../../components/marketing/DonationBlock.astro';
 import Section from '../../components/marketing/Section.astro';
 import SectionHeading from '../../components/marketing/SectionHeading.astro';
 import ServiceCard from '../../components/marketing/ServiceCard.astro';
@@ -50,7 +51,9 @@ const unit = unitBySlug('stream');
     </div>
   </Section>
 
-  <ContactBlock email="desafioemprendedor.ok@gmail.com" emailLabel="Desafío Emprendedor e Interactiva Diario" accent={unit.solid} />
+  <DonationBlock />
+
+  <ContactBlock email="interactivahub@gmail.com" emailLabel="Interactiva Stream" accent={unit.solid} />
 </BaseLayout>
 
 <style>

@@ -1,6 +1,5 @@
 ---
 import { getCollection } from 'astro:content';
-import { withBase } from '../utils/url';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/core/Button.astro';
 import ArticleCard from '../components/marketing/ArticleCard.astro';
@@ -17,7 +16,7 @@ import { profiles, helpVerbs, allies } from '../data/profiles';
 import { nasaImages } from '../data/site';
 
 // Coworking y Stream tienen su propia pestaña; el Hub agrupa el resto.
-const hubUnits = units.filter((u) => u.slug !== 'coworking' && u.slug !== 'stream');
+const hubUnits = [...units, ...ecosystem].filter((u) => u.slug !== 'coworking' && u.slug !== 'stream');
 
 const latestArticles = (await getCollection('radar', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
@@ -129,11 +128,8 @@ const latestArticles = (await getCollection('radar', ({ data }) => !data.draft))
 
   <Section background="sky" labelledby="aliados-title">
     <div id="aliados-title">
-      <SectionHeading eyebrow="Red" title="Ecosistema y aliados" accent="var(--sky-4)" />
+      <SectionHeading eyebrow="Red" title="Nuestros aliados" accent="var(--sky-4)" />
     </div>
-    <ul class="ecosystem">
-      {ecosystem.map((e) => <li><img src={withBase(e.logo)} alt={e.name} loading="lazy" /></li>)}
-    </ul>
     <ul class="allies">
       {allies.map((a) => <li><Tag>{a}</Tag></li>)}
     </ul>

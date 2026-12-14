@@ -22,6 +22,9 @@ export interface StreamProgram {
 
 const playlist = (id: string) => `https://www.youtube.com/playlist?list=${id}`;
 
+/** Mercado Pago link for viewer donations to the Stream. */
+export const donationLink = 'https://mpago.la/2iMa24h';
+
 export const streamIntro = {
   title: 'Stream',
   lead: 'El talento chaqueño merece ser visto y escuchado. En nuestro Stream de Interactiva Hub producimos contenidos que muestran la creatividad, la innovación y las historias que están transformando nuestra región. Es más que una transmisión: es una ventana abierta al futuro, donde las ideas locales se conectan con el mundo.',
@@ -51,7 +54,7 @@ export const streamPrograms: StreamProgram[] = [
     youtube: playlist('PLUeXZGb57lcltcTEjqFsolRImfoVjNLlF'),
     playlistId: 'PLUeXZGb57lcltcTEjqFsolRImfoVjNLlF',
     instagram: 'https://www.instagram.com/desafioemprendedor.ok',
-    email: 'desafioemprendedor.ok@gmail.com',
+    email: 'interactivahub@gmail.com',
     accent: 'var(--stream-2)',
     videos: streamVideos['desafio-emprendedor'],
   },
@@ -72,7 +75,7 @@ export const streamPrograms: StreamProgram[] = [
     youtube: playlist('PLUeXZGb57lcksrerelUgn_ljNFIXNIK0G'),
     playlistId: 'PLUeXZGb57lcksrerelUgn_ljNFIXNIK0G',
     instagram: 'https://www.instagram.com/error404.stream',
-    email: 'error404stream.ok@gmail.com',
+    email: 'interactivahub@gmail.com',
     accent: 'var(--stream-1)',
     videos: streamVideos['error-404'],
   },
@@ -91,7 +94,7 @@ export const streamPrograms: StreamProgram[] = [
     bannerAlt: 'Desafío Emprendedor @Interactiva Hub',
     videosHeading: 'Videos',
     instagram: 'https://www.instagram.com/desafioemprendedor.ok',
-    email: 'desafioemprendedor.ok@gmail.com',
+    email: 'interactivahub@gmail.com',
     accent: 'var(--stream-2)',
     videos: streamVideos['interactiva-diario'],
   },
@@ -110,7 +113,7 @@ export const streamPrograms: StreamProgram[] = [
     youtube: playlist('PLUeXZGb57lcnc8BvIuQ6OAFabuJZGzGCn'),
     playlistId: 'PLUeXZGb57lcnc8BvIuQ6OAFabuJZGzGCn',
     instagram: 'https://www.instagram.com/gimnasiodeinnovacion/',
-    email: 'interactiva5.0@gmail.com',
+    email: 'interactivahub@gmail.com',
     accent: 'var(--gii-2)',
     videos: streamVideos['magia'],
   },
