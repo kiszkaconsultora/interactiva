@@ -1,223 +1,214 @@
 ---
-import { getCollection } from 'astro:content';
 import { withBase } from '../utils/url';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/core/Button.astro';
-import ArticleCard from '../components/marketing/ArticleCard.astro';
 import Tag from '../components/core/Tag.astro';
-import Planet from '../components/marketing/Planet.astro';
-import ProfileCard from '../components/marketing/ProfileCard.astro';
 import Section from '../components/marketing/Section.astro';
 import SectionHeading from '../components/marketing/SectionHeading.astro';
 import ServiceCard from '../components/marketing/ServiceCard.astro';
 import SpaceHero from '../components/marketing/SpaceHero.astro';
 import StepItem from '../components/marketing/StepItem.astro';
-import { units, ecosystem } from '../data/units';
-import { profiles, helpVerbs, allies } from '../data/profiles';
-import { contact, nasaImages } from '../data/site';
+import { rooms, equipment, priceNote } from '../data/coworking';
+import { unitBySlug } from '../data/units';
+import { contact, coworkingWhatsapp } from '../data/site';
 
-const latestArticles = (await getCollection('radar', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-  .slice(0, 3);
+const cowork = unitBySlug('coworking');
+const stream = unitBySlug('stream');
+
+const priceOf = (r: (typeof rooms)[number], label: string) => r.prices?.find((p) => p.label === label)?.price;
+
+const steps = [
+  { title: 'Elegí la sala', text: 'Según cuántas personas son y qué equipamiento necesitás.' },
+  { title: 'Escribinos por WhatsApp', text: 'Contanos fecha, horario y cantidad de personas. También podés llamarnos.' },
+  { title: 'Confirmamos y listo', text: 'Te respondemos con la disponibilidad y reservamos tu espacio.' },
+];
 ---
 
 <BaseLayout
-  title="Interactiva Hub · Coworking e innovación en Resistencia, Chaco"
-  description="Laboratorio de innovación, tecnología y coworking en Resistencia, Chaco. Coworking, Gimnasio de Innovación, Stream y más."
+  title="Interactiva Coworking · Salas y espacios de trabajo en Resistencia, Chaco"
+  description="Coworking, salas de reuniones y de capacitación en Av. Edison 636, Resistencia, Chaco. Capacidad de 2 a 25 personas, precios por hora y jornada, wifi de 300 megas. Consultá disponibilidad por WhatsApp."
 >
-  <SpaceHero background="sky" minHeight={640}>
+  <SpaceHero background="sky" minHeight={600}>
     <div class="hero">
       <div class="copy">
-        <div class="eyebrow">Bienvenidos</div>
-        <h1>Dale vida, escala e impacto a tu propuesta. El momento es hoy.</h1>
+        <div class="eyebrow">Coworking en Resistencia, Chaco</div>
+        <h1>Salas equipadas para trabajar, reunirte y capacitar.</h1>
         <p class="lead">
-          Las grandes ideas no prosperan en el aislamiento; necesitan un ecosistema que las impulse. Somos el laboratorio de innovación, tecnología y coworking diseñado para transformar visión en impacto. Emprendedores, estudiantes y empresas encuentran aquí el espacio para conectar, aprender y escalar.
+          Alquilá un espacio por hora, por reunión o por jornada. Salas de 2 a 25 personas con wifi, pantalla o proyector y cocina equipada, en {contact.address}.
         </p>
+        <ul class="facts">
+          <li><strong>Horario</strong>{contact.hours}</li>
+          <li><strong>Capacidad</strong>De 2 a 25 personas</li>
+          <li><strong>Desde</strong>$ 18.000 por hora</li>
+        </ul>
         <div class="actions">
-          <Button href="#perfiles" iconRight="↓">Elegí tu camino</Button>
-          <Button href="/contacto" variant="ghost">Agendá una reunión</Button>
+          <Button href={coworkingWhatsapp()} size="lg" iconRight="→">Consultar disponibilidad</Button>
+          <Button href="#salas" variant="secondary" size="lg">Ver salas y precios</Button>
         </div>
+        <p class="phone">O llamanos al <a href={contact.phoneHref}>{contact.phoneDisplay}</a></p>
       </div>
-      <div class="planets" aria-hidden="true">
-        <Planet size={320} float><img src={nasaImages.earth} alt="" loading="eager" /></Planet>
-        <div class="small"><Planet size={120} orbit={false}><img src={nasaImages.astronaut} alt="" loading="lazy" /></Planet></div>
-      </div>
-    </div>
-  </SpaceHero>
-
-  <Section id="perfiles" labelledby="perfiles-title">
-    <h2 id="perfiles-title" class="block-title">¿Quién sos? Elegí tu camino</h2>
-    <div class="profiles">
-      {profiles.map((p) => <ProfileCard {...p} />)}
-    </div>
-  </Section>
-
-  <Section background="sky" labelledby="valor-title">
-    <div id="valor-title">
-      <SectionHeading
-        eyebrow="Propuesta de valor"
-        title="Innovar es crear Valor"
-        lead="No solo creamos proyectos: construimos el motor del talento local."
-        accent="var(--sky-4)"
-      />
-    </div>
-    <p class="help-label">Te ayudamos a:</p>
-    <ol class="verbs">
-      {helpVerbs.map((v, i) => <li><StepItem n={i + 1} title={v} accent="var(--gii-2)" /></li>)}
-    </ol>
-  </Section>
-
-  <Section id="servicios" labelledby="servicios-title">
-    <div id="servicios-title">
-      <SectionHeading eyebrow="Servicios" title="Un mismo ecosistema, seis propuestas" accent="var(--sky-4)" />
-    </div>
-    <div class="units">
-      {units.map((u) => <ServiceCard href={u.href} name={u.name} kicker={u.kicker} description={u.description} logo={u.logo} accent={u.accent} />)}
-    </div>
-    <div class="ecosystem">
-      <div class="eco-label">Ecosistema</div>
-      <ul>
-        {ecosystem.map((e) => <li><img src={withBase(e.logo)} alt={e.name} loading="lazy" /></li>)}
-      </ul>
-    </div>
-  </Section>
-
-  {
-    latestArticles.length > 0 && (
-      <Section labelledby="radar-title">
-        <div id="radar-title">
-          <SectionHeading eyebrow="Radar" title="Últimas notas" accent="var(--sky-4)" />
-        </div>
-        <div class="radar-grid">
-          {latestArticles.map((a) => (
-            <ArticleCard
-              href={`/radar/${a.id}`}
-              title={a.data.title}
-              excerpt={a.data.excerpt}
-              category={a.data.category}
-              date={a.data.date}
-              image={a.data.image}
-              imageAlt={a.data.imageAlt}
-            />
-          ))}
-        </div>
-        <div class="radar-actions">
-          <Button href="/radar" variant="secondary" iconRight="→">Ver todas las notas</Button>
-        </div>
-      </Section>
-    )
-  }
-
-  <SpaceHero background="dawn" minHeight={0}>
-    <div class="dit-preview">
-      <div class="dit-copy">
-        <SectionHeading
-          eyebrow="Entrenamientos y Metodología"
-          title="Dispositivo DIT: 9 pasos, una trayectoria"
-          lead="Una metodología existente que adoptamos y recomendamos: un camino secuencial y modular para gestionar eficientemente las fuentes del saber y minimizar los riesgos de fracaso. Descubrí cómo entrenamos a emprendedores, profesionales y organizaciones."
-          accent="var(--gii-2)"
-        />
-        <div class="dit-actions">
-          <Button href="/gimnasio#trayectoria" iconRight="→">Ver los 9 pasos del entrenamiento</Button>
-          <Button href="/gimnasio" variant="ghost">Conocé el Gimnasio GII 5.0</Button>
-        </div>
-      </div>
-      <div class="dit-planet" aria-hidden="true">
-        <Planet size={180} float><img src={nasaImages.astronautLunar} alt="" loading="lazy" /></Planet>
+      <div class="photos" aria-hidden="true">
+        <img class="big" src={withBase('/images/coworking/sala-sinergia.webp')} alt="" loading="eager" />
+        <img src={withBase('/images/coworking/salon-albricias.webp')} alt="" loading="eager" />
+        <img src={withBase('/images/coworking/cocina-equipada.webp')} alt="" loading="eager" />
       </div>
     </div>
   </SpaceHero>
 
-  <Section labelledby="espacio-title">
-    <div class="space">
-      <div class="photos">
-        <img class="big" src={withBase("/images/coworking/sala-sinergia.webp")} alt="Sala Sinergia: espacio tipo loft con mesa y plantas" loading="lazy" />
-        <img src={withBase("/images/coworking/sillas-y-mesas.webp")} alt="Sillas y mesas dispuestas para 30 asistentes" loading="lazy" />
-        <img src={withBase("/images/coworking/cocina-equipada.webp")} alt="Cocina equipada del coworking" loading="lazy" />
-      </div>
-      <div class="space-copy">
-        <div id="espacio-title">
-          <SectionHeading
-            eyebrow={contact.address}
-            title="Espacios de Coworking"
-            lead="Espacios de trabajo equipados para Capacitaciones, Laboratorios, Networking y Coworking."
-            accent="var(--cowork-2)"
-          />
-        </div>
-        <div class="tags"><Tag>Lun a Vie · 9 a 18 hs</Tag><Tag>Wifi de 300 megas</Tag><Tag>Servicio de limpieza</Tag></div>
-        <div><Button href="/coworking" iconRight="→">Conocé los espacios</Button></div>
-      </div>
+  <Section id="salas" labelledby="salas-title">
+    <div id="salas-title">
+      <SectionHeading eyebrow="Salas y precios" title="Elegí tu sala" lead={priceNote} accent={cowork.solid} />
+    </div>
+    <div class="discounts">
+      <Tag color="var(--cowork-2)">-20% clientes frecuentes</Tag>
+      <Tag color="var(--cowork-2)">-20% clientes de la comunidad</Tag>
+    </div>
+    <div class="rooms">
+      {
+        rooms.map((r) => (
+          <article class="room">
+            <img src={withBase(r.image)} alt={r.imageAlt} loading="lazy" />
+            <div class="room-body">
+              <h3>{r.name}</h3>
+              <dl class="specs">
+                <div><dt>Capacidad</dt><dd>{r.capacity ?? 'Consultar'}</dd></div>
+                {priceOf(r, 'Por Hora') && <div><dt>Por hora</dt><dd>{priceOf(r, 'Por Hora')}</dd></div>}
+                {priceOf(r, 'Por Jornada') && <div><dt>Jornada (6 a 8 hs)</dt><dd>{priceOf(r, 'Por Jornada')}</dd></div>}
+              </dl>
+              {r.equipment && <p class="equip">{r.equipment.replace('Equipamiento completo: ', '')}</p>}
+              <div class="room-actions">
+                <Button href={coworkingWhatsapp(r.name)} size="sm" iconRight="→">Consultar</Button>
+                <Button href={`/coworking#${r.id}`} variant="ghost" size="sm">Todos los precios</Button>
+              </div>
+            </div>
+          </article>
+        ))
+      }
     </div>
   </Section>
 
-  <Section background="sky" labelledby="aliados-title">
-    <div id="aliados-title">
-      <SectionHeading eyebrow="Red" title="Nuestros Aliados" accent="var(--sky-4)" />
+  <Section id="reservar" background="sky" labelledby="reservar-title">
+    <div class="reserve">
+      <div id="reservar-title">
+        <SectionHeading eyebrow="Reservas" title="Cómo reservar" lead="Sin formularios: lo resolvemos en un mensaje." accent={cowork.solid} />
+        <div class="reserve-actions">
+          <Button href={coworkingWhatsapp()} iconRight="→">Escribir por WhatsApp</Button>
+          <Button href={contact.phoneHref} variant="secondary">Llamar al {contact.phoneDisplay}</Button>
+        </div>
+      </div>
+      <ol class="steps">
+        {steps.map((s, i) => <li><StepItem n={i + 1} title={s.title} text={s.text} accent={cowork.solid} /></li>)}
+      </ol>
     </div>
-    <ul class="allies">
-      {allies.map((a) => <li><Tag>{a}</Tag></li>)}
+  </Section>
+
+  <Section labelledby="equip-title">
+    <div id="equip-title">
+      <SectionHeading eyebrow="Incluido" title="Equipamiento y servicios" lead="Todas las salas incluyen wifi de 300 megas, servicio de limpieza y uso de la cocina." accent={cowork.solid} />
+    </div>
+    <ul class="gallery">
+      {
+        equipment.map((e) => (
+          <li>
+            <img src={withBase(e.src)} alt={e.alt} loading="lazy" />
+            <span>{e.caption}</span>
+          </li>
+        ))
+      }
     </ul>
   </Section>
 
-  <SpaceHero background="sky" minHeight={420} align="center">
-    <div class="final">
-      <h2>Transformemos juntos el conocimiento en oportunidades de negocio.</h2>
-      <p>Estamos a un mensaje de distancia para concretar un diagnóstico personalizado.</p>
-      <Button size="lg" href="/contacto" iconRight="→">Agendá una reunión</Button>
+  <Section background="sky" labelledby="ubicacion-title">
+    <div class="location">
+      <div id="ubicacion-title">
+        <SectionHeading eyebrow="Ubicación y horarios" title="Dónde estamos" accent={cowork.solid} />
+      </div>
+      <dl class="info">
+        <div><dt>Dirección</dt><dd><a href={contact.mapsHref} target="_blank" rel="noopener">{contact.address}</a></dd></div>
+        <div><dt>Horario</dt><dd>{contact.hours}</dd></div>
+        <div><dt>Teléfono</dt><dd><a href={contact.phoneHref}>{contact.phoneDisplay}</a></dd></div>
+        <div><dt>Email</dt><dd><a href={`mailto:${cowork.email}`}>{cowork.email}</a></dd></div>
+      </dl>
     </div>
-  </SpaceHero>
+  </Section>
+
+  <Section labelledby="mas-title">
+    <div id="mas-title">
+      <SectionHeading eyebrow="También en Interactiva" title="Más allá del coworking" accent="var(--sky-4)" />
+    </div>
+    <div class="more">
+      <ServiceCard href="/stream" name={stream.name} kicker={stream.kicker} description={stream.description} logo={stream.logo} accent={stream.accent} cta="Ver el Stream" />
+      <ServiceCard
+        href="/hub"
+        name="Hub de innovación"
+        kicker="Servicios"
+        description="Gimnasio de Innovación, Kiszka Consultora, Sesiones de Proyecto, Productora audiovisual y Radar."
+        logo="/logos/gii50.png"
+        accent="var(--grad-gii)"
+        cta="Conocer el Hub"
+      />
+    </div>
+  </Section>
 </BaseLayout>
 
 <style>
-  .hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--space-7); align-items: center; }
-  .copy { display: grid; gap: 28px; justify-items: start; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--space-7); align-items: center; }
+  .copy { display: grid; gap: 24px; justify-items: start; }
   .eyebrow { font: var(--type-eyebrow); letter-spacing: 0.14em; text-transform: uppercase; color: var(--sky-5); }
-  h1 { font: var(--fw-black) clamp(34px, 4.6vw, 64px) / var(--lh-tight) var(--font-display); letter-spacing: -0.03em; color: var(--space-ink); }
+  h1 { font: var(--fw-black) clamp(34px, 4.4vw, 60px) / var(--lh-tight) var(--font-display); letter-spacing: -0.03em; color: var(--space-ink); }
   .lead { font: 400 var(--fs-lead) / 1.5 var(--font-body); color: var(--ink-2); max-width: 560px; }
+  .facts { list-style: none; margin: 0; padding: 0; display: flex; gap: 28px; flex-wrap: wrap; }
+  .facts li { display: grid; gap: 2px; font: 500 16px/1.3 var(--font-body); color: var(--space-ink); }
+  .facts strong { font: var(--type-eyebrow); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); font-weight: 400; }
   .actions { display: flex; gap: 12px; flex-wrap: wrap; }
-  .planets { position: relative; height: 420px; display: flex; align-items: center; justify-content: center; }
-  .small { position: absolute; right: 0; top: 0; }
-  .block-title { font: 700 24px var(--font-display); color: var(--space-ink); margin-bottom: 28px; }
-  .profiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-  .help-label { margin: 48px 0 8px; font: var(--type-eyebrow); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
-  .verbs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 28px; }
-  .radar-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin-top: 56px; background: var(--line-1); }
-  .radar-actions { margin-top: 40px; }
-  .units { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 56px; }
-  .ecosystem { margin-top: 56px; display: flex; align-items: center; gap: 32px; flex-wrap: wrap; border-top: 1px solid var(--line-1); padding-top: 32px; }
-  .eco-label { font: var(--type-eyebrow); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
-  .ecosystem ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 40px; align-items: center; flex-wrap: wrap; }
-  .ecosystem img { height: 64px; width: auto; }
-  .dit-preview { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 56px; align-items: center; }
-  .dit-copy { display: grid; gap: 28px; justify-items: start; }
-  .dit-actions { display: flex; gap: 12px; flex-wrap: wrap; }
-  .dit-planet { display: flex; justify-content: center; align-items: center; }
-  .space { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 72px; align-items: center; }
+  .phone { font: 400 15px var(--font-body); color: var(--ink-2); }
+  .phone a { color: var(--space-ink); font-weight: 600; }
   .photos { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; }
-  .photos img { width: 100%; height: 204px; object-fit: cover; border-radius: 4px; }
-  .photos .big { height: 420px; grid-row: span 2; }
-  .space-copy { display: grid; gap: 28px; }
-  .tags { display: flex; gap: 8px; flex-wrap: wrap; }
-  .allies { list-style: none; margin: 40px 0 0; padding: 0; display: flex; gap: 12px; flex-wrap: wrap; }
-  .final { display: grid; gap: 24px; justify-items: center; }
-  .final h2 { font: var(--type-h1); color: var(--space-ink); max-width: 760px; }
-  .final p { font: 400 var(--fs-lead) / 1.5 var(--font-body); color: var(--ink-2); }
+  .photos img { width: 100%; height: 200px; object-fit: cover; border-radius: 4px; }
+  .photos .big { height: 412px; grid-row: span 2; }
 
-  @media (max-width: 1100px) {
-    .profiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .units { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .radar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
+  .discounts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 28px; }
+  .rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; margin-top: 40px; }
+  .room { display: flex; flex-direction: column; border: 1px solid var(--line-1); background: var(--paper-0); }
+  .room img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .room-body { padding: 20px; display: grid; gap: 14px; flex: 1; align-content: start; }
+  h3 { font: var(--type-h3); color: var(--space-ink); }
+  .specs { margin: 0; display: grid; }
+  .specs div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line-1); }
+  .specs dt { font: 400 15px var(--font-body); color: var(--ink-2); }
+  .specs dd { margin: 0; font: 700 15px var(--font-body); color: var(--space-ink); text-align: right; }
+  .equip { font: 400 14px/1.5 var(--font-body); color: var(--ink-3); }
+  .room-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+
+  .reserve { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 72px; align-items: start; }
+  .reserve-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; }
+
+  .gallery { list-style: none; margin: 48px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; }
+  .gallery span { display: block; margin-top: 10px; font: 500 16px var(--font-body); color: var(--space-ink); }
+
+  .location { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 72px; align-items: start; }
+  .info { margin: 0; display: grid; }
+  .info div { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 14px 0; border-top: 1px solid var(--sky-3); }
+  .info dt { font: var(--type-eyebrow); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
+  .info dd { margin: 0; font: 500 17px/1.4 var(--font-body); color: var(--space-ink); }
+  .info a { color: var(--space-ink); }
+
+  .more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 40px; }
+
   @media (max-width: 900px) {
-    .hero, .dit-preview, .space { grid-template-columns: 1fr; gap: var(--space-6); }
-    .planets { height: 300px; }
-    .verbs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .dit-planet { justify-content: flex-start; }
+    .hero, .reserve, .location { grid-template-columns: 1fr; gap: var(--space-6); }
+    .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 600px) {
-    .profiles, .units, .verbs { grid-template-columns: 1fr; }
-    .photos .big { height: 260px; }
-    .photos img { height: 140px; }
+    .photos .big { height: 240px; }
+    .photos img { height: 114px; }
+    .more { grid-template-columns: 1fr; }
+    .info div { grid-template-columns: 1fr; gap: 4px; }
   }
-  @media (max-width: 560px) { .radar-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 480px) {
+    .gallery { grid-template-columns: 1fr; }
+    .rooms { grid-template-columns: 1fr; }
+  }
 </style>

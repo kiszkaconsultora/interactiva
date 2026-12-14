@@ -1,14 +1,17 @@
 ---
 import { withBase } from '../../utils/url';
+import type { NavLink } from '../../data/site';
+
 interface Props {
-  links?: { label: string; href: string }[];
+  links?: NavLink[];
   active?: string;
+  currentPath?: string;
   cta?: string;
   ctaHref?: string;
   homeHref?: string;
   inverse?: boolean;
 }
-const { links = [], active, cta = 'Contacto', ctaHref = '/contacto', homeHref = '/', inverse = false } = Astro.props;
+const { links = [], active, currentPath, cta = 'Contacto', ctaHref = '/contacto', homeHref = '/', inverse = false } = Astro.props;
 ---
 
 <header class="header" data-inverse={inverse ? 'true' : undefined}>
@@ -26,11 +29,58 @@ const { links = [], active, cta = 'Contacto', ctaHref = '/contacto', homeHref = 
   <div class="menu" id="site-menu" data-menu>
     <nav class="nav" aria-label="Principal">
       {
-        links.map((l) => (
-          <a href={withBase(l.href)} class="link" data-on={l.label === active || l.href === active ? 'true' : undefined} aria-current={l.label === active || l.href === active ? 'page' : undefined}>
-            {l.label}
-          </a>
-        ))
+        links.map((l) => {
+          const hasChildren = Boolean(l.children && l.children.length > 0);
+          const isParentActive =
+            l.label === active ||
+            l.href === active ||
+            Boolean(l.children?.some((c) => c.href === active || c.href === currentPath));
+
+          if (!hasChildren) {
+            return (
+              <a
+                href={withBase(l.href)}
+                class="link"
+                data-on={isParentActive ? 'true' : undefined}
+                aria-current={isParentActive ? 'page' : undefined}
+              >
+                {l.label}
+              </a>
+            );
+          }
+
+          return (
+            <div class="nav-item has-dropdown" data-dropdown-item>
+              <a
+                href={withBase(l.href)}
+                class="link link-parent"
+                data-on={isParentActive ? 'true' : undefined}
+                aria-current={l.href === currentPath ? 'page' : undefined}
+              >
+                <span>{l.label}</span>
+                <svg class="chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true">
+                  <path d="M1 1.25L5 4.75L9 1.25" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+              <div class="dropdown-menu" role="menu">
+                {l.children!.map((child) => {
+                  const isChildActive = child.label === active || child.href === active || child.href === currentPath;
+                  return (
+                    <a
+                      href={withBase(child.href)}
+                      class="dropdown-link"
+                      role="menuitem"
+                      data-on={isChildActive ? 'true' : undefined}
+                      aria-current={isChildActive ? 'page' : undefined}
+                    >
+                      {child.label}
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })
       }
     </nav>
     <a class="cta" href={withBase(ctaHref)}>{cta}</a>
@@ -47,7 +97,7 @@ const { links = [], active, cta = 'Contacto', ctaHref = '/contacto', homeHref = 
     border-bottom: 1px solid var(--line-1);
     position: sticky;
     top: 0;
-    z-index: 10;
+    z-index: 20;
     --fg: var(--ink-0);
   }
   .header[data-inverse='true'] {
@@ -60,16 +110,100 @@ const { links = [], active, cta = 'Contacto', ctaHref = '/contacto', homeHref = 
   .word { font: 900 22px/1 var(--font-display); letter-spacing: -0.02em; }
   .hub { font: 500 13px/1 var(--font-condensed); letter-spacing: 0.2em; text-transform: uppercase; }
   .menu { display: flex; align-items: center; gap: 32px; margin-left: auto; }
-  .nav { display: flex; gap: 20px; flex-wrap: wrap; }
+  .nav { display: flex; gap: 20px; flex-wrap: wrap; align-items: center; }
   .link {
     font: 400 15px var(--font-body);
     color: var(--fg);
     text-decoration: none;
     padding-bottom: 4px;
     border-bottom: 2px solid transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
   }
   .link:hover { color: var(--fg); border-bottom-color: var(--fg); }
   .link[data-on='true'] { font-weight: 700; border-bottom-color: var(--fg); }
+
+  /* Dropdown styles */
+  .nav-item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+  .chevron {
+    transition: transform var(--dur-fast) var(--ease-out);
+    opacity: 0.75;
+  }
+  .has-dropdown:hover .chevron,
+  .has-dropdown:focus-within .chevron,
+  .has-dropdown[data-open='true'] .chevron {
+    transform: rotate(180deg);
+    opacity: 1;
+  }
+  .has-dropdown:hover > .link,
+  .has-dropdown:focus-within > .link {
+    border-bottom-color: var(--fg);
+  }
+  .dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    margin-top: 6px;
+    min-width: 220px;
+    background: var(--paper-0);
+    border: 1px solid var(--line-1);
+    box-shadow: 0 10px 25px -4px rgba(0, 0, 0, 0.12), 0 4px 10px -2px rgba(0, 0, 0, 0.05);
+    padding: 6px;
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 50;
+  }
+  /* Invisible bridge to prevent hover gap issues */
+  .dropdown-menu::before {
+    content: '';
+    position: absolute;
+    top: -12px;
+    left: 0;
+    right: 0;
+    height: 12px;
+  }
+  .has-dropdown:hover .dropdown-menu,
+  .has-dropdown:focus-within .dropdown-menu,
+  .has-dropdown[data-open='true'] .dropdown-menu {
+    display: flex;
+  }
+  .dropdown-link {
+    font: 400 14px var(--font-body);
+    color: var(--fg);
+    text-decoration: none;
+    padding: 8px 12px;
+    white-space: nowrap;
+    transition: background var(--dur-fast), color var(--dur-fast);
+  }
+  .dropdown-link:hover {
+    background: var(--paper-2);
+    color: var(--ink-0);
+  }
+  .dropdown-link[data-on='true'] {
+    font-weight: 700;
+    background: var(--paper-2);
+    color: var(--ink-0);
+  }
+  .header[data-inverse='true'] .dropdown-menu {
+    background: var(--surface-inverse);
+    border-color: var(--line-inv);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  }
+  .header[data-inverse='true'] .dropdown-link:hover {
+    background: var(--ink-2);
+    color: var(--paper-1);
+  }
+  .header[data-inverse='true'] .dropdown-link[data-on='true'] {
+    background: var(--ink-2);
+    color: var(--paper-1);
+  }
+
   .cta {
     font: 500 14px var(--font-body);
     padding: 10px 16px;
@@ -128,9 +262,60 @@ const { links = [], active, cta = 'Contacto', ctaHref = '/contacto', homeHref = 
     }
     .header[data-inverse='true'] .menu { border-top-color: var(--line-inv); }
     .menu[data-open='true'] { display: flex; }
-    .nav { flex-direction: column; gap: var(--space-3); }
+    .nav { flex-direction: column; gap: var(--space-3); align-items: flex-start; }
     .link { padding: var(--space-2) 0; align-self: flex-start; }
     .cta { text-align: center; }
+
+    .nav-item {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-1);
+      width: 100%;
+    }
+    .chevron {
+      display: none;
+    }
+    .dropdown-menu {
+      position: static;
+      display: flex;
+      box-shadow: none;
+      border: none;
+      background: transparent;
+      padding: 0 0 0 var(--space-3);
+      margin: 0;
+      border-left: 2px solid var(--line-2);
+      min-width: 0;
+      gap: var(--space-1);
+    }
+    .dropdown-menu::before {
+      display: none;
+    }
+    .header[data-inverse='true'] .dropdown-menu {
+      background: transparent;
+      border-color: var(--line-inv);
+      box-shadow: none;
+    }
+    .dropdown-link {
+      padding: var(--space-1) 0;
+      font-size: 14px;
+      background: transparent;
+      color: var(--fg);
+    }
+    .dropdown-link:hover {
+      background: transparent;
+      color: var(--fg);
+    }
+    .dropdown-link[data-on='true'] {
+      background: transparent;
+      font-weight: 700;
+      color: var(--fg);
+      text-decoration: underline;
+    }
+    .header[data-inverse='true'] .dropdown-link:hover,
+    .header[data-inverse='true'] .dropdown-link[data-on='true'] {
+      background: transparent;
+      color: var(--paper-1);
+    }
   }
 </style>
 
@@ -154,5 +339,24 @@ const { links = [], active, cta = 'Contacto', ctaHref = '/contacto', homeHref = 
     window.matchMedia('(min-width: 1241px)').addEventListener('change', (event) => {
       if (event.matches) setOpen(false);
     });
+  });
+
+  // Touch screen support for desktop width (>1240px)
+  document.querySelectorAll<HTMLElement>('[data-dropdown-item]').forEach((item) => {
+    const link = item.querySelector<HTMLAnchorElement>('.link-parent');
+    link?.addEventListener('click', (event) => {
+      if (window.matchMedia('(hover: none) and (min-width: 1241px)').matches) {
+        if (!item.hasAttribute('data-open')) {
+          event.preventDefault();
+          item.setAttribute('data-open', 'true');
+        }
+      }
+    });
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!(event.target as Element).closest('[data-dropdown-item]')) {
+      document.querySelectorAll('[data-dropdown-item][data-open]').forEach((el) => el.removeAttribute('data-open'));
+    }
   });
 </script>

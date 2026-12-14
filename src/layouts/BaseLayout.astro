@@ -3,20 +3,31 @@ import '../styles/global.css';
 import SiteHeader from '../components/navigation/SiteHeader.astro';
 import SiteFooter from '../components/navigation/SiteFooter.astro';
 import { stripBase, withBase } from '../utils/url';
-import { navLinks as defaultNav, contact, emails } from '../data/site';
+import { navLinks as defaultNav, contact, emails, coworkingWhatsapp, type NavLink } from '../data/site';
 import { units, ecosystem } from '../data/units';
 import { streamPrograms } from '../data/streamPrograms';
 
 const defaultColumns = [
   {
-    title: 'Unidades',
+    title: 'Coworking',
     links: [
-      ...units.filter((u) => u.slug !== 'stream').map((u) => ({ label: u.name, href: u.href })),
+      { label: 'Salas y precios', href: '/#salas' },
+      { label: 'Cómo reservar', href: '/#reservar' },
+      { label: 'Equipamiento', href: '/coworking#equip-title' },
+      { label: 'Consultar disponibilidad', href: coworkingWhatsapp() },
     ],
   },
   {
     title: 'Stream',
     links: [{ label: 'Todo el Stream', href: '/stream' }, ...streamPrograms.map((p) => ({ label: p.name, href: `/stream/${p.slug}` }))],
+  },
+  {
+    title: 'Hub de innovación',
+    links: [
+      { label: 'Qué es el Hub', href: '/hub' },
+      ...units.filter((u) => u.slug !== 'stream' && u.slug !== 'coworking').map((u) => ({ label: u.name, href: u.href })),
+      { label: 'Radar', href: '/radar' },
+    ],
   },
   {
     title: 'Contacto',
@@ -35,7 +46,7 @@ const defaultMarks = [...units.map((u) => ({ src: u.logo, alt: u.name })), ...ec
 interface Props {
   title: string;
   description?: string;
-  navLinks?: { label: string; href: string }[];
+  navLinks?: NavLink[];
   active?: string;
   cta?: string;
   ctaHref?: string;
@@ -48,8 +59,8 @@ const {
   description = 'Interactiva Hub: coworking e innovación en Resistencia, Chaco.',
   navLinks = defaultNav,
   active,
-  cta = 'Agendá una reunión',
-  ctaHref = '/contacto',
+  cta = 'Consultar disponibilidad',
+  ctaHref = coworkingWhatsapp(),
   footerColumns = defaultColumns,
   footerMarks = defaultMarks,
 } = Astro.props;
@@ -57,7 +68,11 @@ const {
 const path = stripBase(Astro.url.pathname).replace(/\/$/, '') || '/';
 const current =
   active ??
-  navLinks.find((l) => (l.href === '/' ? path === '/' : path === l.href || path.startsWith(l.href + '/')))?.href;
+  navLinks.find((l) => {
+    if (l.href === '/' ? path === '/' : path === l.href || path.startsWith(l.href + '/')) return true;
+    if (l.children?.some((c) => (c.href === '/' ? path === '/' : path === c.href || path.startsWith(c.href + '/')))) return true;
+    return false;
+  })?.href;
 ---
 
 <!doctype html>
@@ -70,7 +85,7 @@ const current =
     <title>{title}</title>
   </head>
   <body>
-    <SiteHeader links={navLinks} active={current} cta={cta} ctaHref={ctaHref} />
+    <SiteHeader links={navLinks} active={current} currentPath={path} cta={cta} ctaHref={ctaHref} />
     <main><slot /></main>
     <SiteFooter columns={footerColumns} marks={footerMarks} />
   </body>

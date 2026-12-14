@@ -1,0 +1,192 @@
+---
+import { getCollection } from 'astro:content';
+import { withBase } from '../utils/url';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/core/Button.astro';
+import ArticleCard from '../components/marketing/ArticleCard.astro';
+import Tag from '../components/core/Tag.astro';
+import Planet from '../components/marketing/Planet.astro';
+import ProfileCard from '../components/marketing/ProfileCard.astro';
+import Section from '../components/marketing/Section.astro';
+import SectionHeading from '../components/marketing/SectionHeading.astro';
+import ServiceCard from '../components/marketing/ServiceCard.astro';
+import SpaceHero from '../components/marketing/SpaceHero.astro';
+import StepItem from '../components/marketing/StepItem.astro';
+import { units, ecosystem } from '../data/units';
+import { profiles, helpVerbs, allies } from '../data/profiles';
+import { nasaImages } from '../data/site';
+
+// Coworking y Stream tienen su propia pestaña; el Hub agrupa el resto.
+const hubUnits = units.filter((u) => u.slug !== 'coworking' && u.slug !== 'stream');
+
+const latestArticles = (await getCollection('radar', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 3);
+---
+
+<BaseLayout
+  title="Hub de innovación · Interactiva Hub"
+  description="Gimnasio de Innovación, Kiszka Consultora, Sesiones de Proyecto, Productora y Radar: el ecosistema de innovación de Interactiva Hub en Resistencia, Chaco."
+  cta="Agendá una reunión"
+  ctaHref="/contacto"
+>
+  <SpaceHero background="sky" minHeight={560}>
+    <div class="hero">
+      <div class="copy">
+        <div class="eyebrow">Hub de innovación</div>
+        <h1>Dale vida, escala e impacto a tu propuesta.</h1>
+        <p class="lead">
+          Además del coworking, en Interactiva desarrollamos servicios para emprendedores, estudiantes y empresas: entrenamiento en innovación, consultoría, diseño, producción audiovisual y contenidos.
+        </p>
+        <div class="actions">
+          <Button href="#servicios" iconRight="↓">Ver los servicios</Button>
+          <Button href="/contacto" variant="ghost">Agendá una reunión</Button>
+        </div>
+      </div>
+      <div class="planets" aria-hidden="true">
+        <Planet size={300} float><img src={nasaImages.earth} alt="" loading="eager" /></Planet>
+        <div class="small"><Planet size={110} orbit={false}><img src={nasaImages.astronaut} alt="" loading="lazy" /></Planet></div>
+      </div>
+    </div>
+  </SpaceHero>
+
+  <Section id="servicios" labelledby="servicios-title">
+    <div id="servicios-title">
+      <SectionHeading eyebrow="Servicios" title="Lo que hacemos en el Hub" accent="var(--sky-4)" />
+    </div>
+    <div class="units">
+      {hubUnits.map((u) => <ServiceCard href={u.href} name={u.name} kicker={u.kicker} description={u.description} logo={u.logo} accent={u.accent} />)}
+    </div>
+  </Section>
+
+  <Section id="perfiles" background="sky" labelledby="perfiles-title">
+    <h2 id="perfiles-title" class="block-title">¿Quién sos? Elegí tu camino</h2>
+    <div class="profiles">
+      {profiles.map((p) => <ProfileCard {...p} />)}
+    </div>
+  </Section>
+
+  <Section labelledby="valor-title">
+    <div id="valor-title">
+      <SectionHeading
+        eyebrow="Propuesta de valor"
+        title="Innovar es crear Valor"
+        lead="No solo creamos proyectos: construimos el motor del talento local."
+        accent="var(--sky-4)"
+      />
+    </div>
+    <p class="help-label">Te ayudamos a:</p>
+    <ol class="verbs">
+      {helpVerbs.map((v, i) => <li><StepItem n={i + 1} title={v} accent="var(--gii-2)" /></li>)}
+    </ol>
+  </Section>
+
+  <SpaceHero background="dawn" minHeight={0}>
+    <div class="dit-preview">
+      <div class="dit-copy">
+        <SectionHeading
+          eyebrow="Entrenamientos y Metodología"
+          title="Dispositivo DIT: 9 pasos, una trayectoria"
+          lead="Una metodología existente que adoptamos y recomendamos: un camino secuencial y modular para gestionar eficientemente las fuentes del saber y minimizar los riesgos de fracaso. Descubrí cómo entrenamos a emprendedores, profesionales y organizaciones."
+          accent="var(--gii-2)"
+        />
+        <div class="dit-actions">
+          <Button href="/gimnasio#trayectoria" iconRight="→">Ver los 9 pasos del entrenamiento</Button>
+          <Button href="/gimnasio" variant="ghost">Conocé el Gimnasio GII 5.0</Button>
+        </div>
+      </div>
+      <div class="dit-planet" aria-hidden="true">
+        <Planet size={180} float><img src={nasaImages.astronautLunar} alt="" loading="lazy" /></Planet>
+      </div>
+    </div>
+  </SpaceHero>
+
+  {
+    latestArticles.length > 0 && (
+      <Section labelledby="radar-title">
+        <div id="radar-title">
+          <SectionHeading eyebrow="Radar" title="Últimas notas" accent="var(--sky-4)" />
+        </div>
+        <div class="radar-grid">
+          {latestArticles.map((a) => (
+            <ArticleCard
+              href={`/radar/${a.id}`}
+              title={a.data.title}
+              excerpt={a.data.excerpt}
+              category={a.data.category}
+              date={a.data.date}
+              image={a.data.image}
+              imageAlt={a.data.imageAlt}
+            />
+          ))}
+        </div>
+        <div class="radar-actions">
+          <Button href="/radar" variant="secondary" iconRight="→">Ver todas las notas</Button>
+        </div>
+      </Section>
+    )
+  }
+
+  <Section background="sky" labelledby="aliados-title">
+    <div id="aliados-title">
+      <SectionHeading eyebrow="Red" title="Ecosistema y aliados" accent="var(--sky-4)" />
+    </div>
+    <ul class="ecosystem">
+      {ecosystem.map((e) => <li><img src={withBase(e.logo)} alt={e.name} loading="lazy" /></li>)}
+    </ul>
+    <ul class="allies">
+      {allies.map((a) => <li><Tag>{a}</Tag></li>)}
+    </ul>
+  </Section>
+
+  <SpaceHero background="sky" minHeight={380} align="center">
+    <div class="final">
+      <h2>Transformemos juntos el conocimiento en oportunidades de negocio.</h2>
+      <p>Estamos a un mensaje de distancia para concretar un diagnóstico personalizado.</p>
+      <Button size="lg" href="/contacto" iconRight="→">Agendá una reunión</Button>
+    </div>
+  </SpaceHero>
+</BaseLayout>
+
+<style>
+  .hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--space-7); align-items: center; }
+  .copy { display: grid; gap: 28px; justify-items: start; }
+  .eyebrow { font: var(--type-eyebrow); letter-spacing: 0.14em; text-transform: uppercase; color: var(--sky-5); }
+  h1 { font: var(--fw-black) clamp(34px, 4.6vw, 60px) / var(--lh-tight) var(--font-display); letter-spacing: -0.03em; color: var(--space-ink); }
+  .lead { font: 400 var(--fs-lead) / 1.5 var(--font-body); color: var(--ink-2); max-width: 560px; }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .planets { position: relative; height: 380px; display: flex; align-items: center; justify-content: center; }
+  .small { position: absolute; right: 0; top: 0; }
+  .block-title { font: 700 24px var(--font-display); color: var(--space-ink); margin-bottom: 28px; }
+  .profiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .help-label { margin: 48px 0 8px; font: var(--type-eyebrow); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
+  .verbs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 28px; }
+  .units { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 56px; }
+  .radar-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin-top: 56px; background: var(--line-1); }
+  .radar-actions { margin-top: 40px; }
+  .dit-preview { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+  .dit-copy { display: grid; gap: 28px; justify-items: start; }
+  .dit-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .dit-planet { display: flex; justify-content: center; align-items: center; }
+  .ecosystem { list-style: none; margin: 40px 0 0; padding: 0; display: flex; gap: 40px; align-items: center; flex-wrap: wrap; }
+  .ecosystem img { height: 64px; width: auto; }
+  .allies { list-style: none; margin: 32px 0 0; padding: 0; display: flex; gap: 12px; flex-wrap: wrap; }
+  .final { display: grid; gap: 24px; justify-items: center; }
+  .final h2 { font: var(--type-h1); color: var(--space-ink); max-width: 760px; }
+  .final p { font: 400 var(--fs-lead) / 1.5 var(--font-body); color: var(--ink-2); }
+
+  @media (max-width: 1100px) {
+    .profiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .radar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 900px) {
+    .hero, .dit-preview { grid-template-columns: 1fr; gap: var(--space-6); }
+    .planets { height: 280px; }
+    .verbs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dit-planet { justify-content: flex-start; }
+  }
+  @media (max-width: 600px) {
+    .profiles, .units, .verbs { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) { .radar-grid { grid-template-columns: 1fr; } }
+</style>
